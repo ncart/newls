@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson Study Planning Wizard</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f6f8;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-between;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    background: #2c7be5;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:disabled {
+    background: #ccc;
+}
+
+.progress {
+    height: 10px;
+    background: #ddd;
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    height: 10px;
+    background: #2c7be5;
+    width: 0%;
+}
+
+.export {
+    text-align: center;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Lesson Study Planning Wizard</h1>
+
+    <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step active">
+        <h2>1. Define Research Goal</h2>
+        <p>What long-term learning goal are you focusing on?</p>
+        <textarea id="goal"></textarea>
+
+        <p>What student learning problem are you addressing?</p>
+        <textarea id="problem"></textarea>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+        <h2>2. Research & Evidence</h2>
+        <p>What curriculum links or standards are relevant?</p>
+        <textarea id="curriculum"></textarea>
+
+        <p>What research or prior evidence informs this lesson?</p>
+        <textarea id="research"></textarea>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+        <h2>3. Lesson Plan Design</h2>
+        <p>Lesson structure (hook, main tasks, conclusion)</p>
+        <textarea id="lessonPlan"></textarea>
+
+        <p>Key questions to ask students</p>
+        <textarea id="questions"></textarea>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step">
+        <h2>4. Anticipate Student Thinking</h2>
+        <p>What responses do you expect?</p>
+        <textarea id="responses"></textarea>
+
+        <p>What misconceptions may arise?</p>
+        <textarea id="misconceptions"></textarea>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step">
+        <h2>5. Observation Plan</h2>
+        <p>What specific student behaviours or evidence will you observe?</p>
+        <textarea id="observation"></textarea>
+
+        <p>Who will observe what?</p>
+        <textarea id="roles"></textarea>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step">
+        <h2>6. Reflection & Debrief</h2>
+        <p>What worked?</p>
+        <textarea id="worked"></textarea>
+
+        <p>What didn’t work?</p>
+        <textarea id="notWorked"></textarea>
+
+        <p>What did students learn?</p>
+        <textarea id="learning"></textarea>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="step">
+        <h2>7. Revision & Next Steps</h2>
+        <p>How will the lesson be improved?</p>
+        <textarea id="improvements"></textarea>
+
+        <p>Next Lesson Study cycle focus</p>
+        <textarea id="nextCycle"></textarea>
+
+        <div class="export">
+            <button onclick="exportPlan()">Export Plan</button>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button onclick="prevStep()" id="prevBtn">Back</button>
+        <button onclick="nextStep()" id="nextBtn">Next</button>
+    </div>
+
+</div>
+
+<script>
+let currentStep = 0;
+const steps = document.querySelectorAll(".step");
+const progressBar = document.getElementById("progressBar");
+
+function showStep(index) {
+    steps.forEach((step, i) => {
+        step.classList.toggle("active", i === index);
+    });
+
+    document.getElementById("prevBtn").disabled = index === 0;
+    document.getElementById("nextBtn").style.display = index === steps.length - 1 ? "none" : "inline-block";
+
+    progressBar.style.width = ((index + 1) / steps.length) * 100 + "%";
+}
+
+function nextStep() {
+    if (currentStep < steps.length - 1) {
+        currentStep++;
+        showStep(currentStep);
+    }
+}
+
+function prevStep() {
+    if (currentStep > 0) {
+        currentStep--;
+        showStep(currentStep);
+    }
+}
+
+function exportPlan() {
+    let content = `
+    LESSON STUDY PLAN\n\n
+    GOAL:\n${document.getElementById("goal").value}\n\n
+    PROBLEM:\n${document.getElementById("problem").value}\n\n
+    CURRICULUM:\n${document.getElementById("curriculum").value}\n\n
+    RESEARCH:\n${document.getElementById("research").value}\n\n
+    LESSON PLAN:\n${document.getElementById("lessonPlan").value}\n\n
+    QUESTIONS:\n${document.getElementById("questions").value}\n\n
+    RESPONSES:\n${document.getElementById("responses").value}\n\n
+    MISCONCEPTIONS:\n${document.getElementById("misconceptions").value}\n\n
+    OBSERVATION:\n${document.getElementById("observation").value}\n\n
+    ROLES:\n${document.getElementById("roles").value}\n\n
+    REFLECTION:\nWorked: ${document.getElementById("worked").value}\n
+    Not Worked: ${document.getElementById("notWorked").value}\n
+    Learning: ${document.getElementById("learning").value}\n\n
+    IMPROVEMENTS:\n${document.getElementById("improvements").value}\n\n
+    NEXT CYCLE:\n${document.getElementById("nextCycle").value}
+    `;
+
+    const blob = new Blob([content], { type: "text/plain" });
+    const link = document.createElement("a");
+    link.download = "lesson-study-plan.txt";
+    link.href = window.URL.createObjectURL(blob);
+    link.click();
+}
+
+showStep(currentStep);
+</script>
+
+</body>
+</html>
